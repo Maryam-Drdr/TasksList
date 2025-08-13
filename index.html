@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <script src="
+        https://cdn.jsdelivr.net/npm/awesome-vue@1.0.0-alpha.0/index.min.js">
+    </script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    
+</head>
+<style>
+    body {
+        background-color: rgb(70, 8, 70);
+    }
+ .addd:hover {
+    box-shadow: 0px 3px 15px rgb(97, 92, 92);
+    transition: 0.2s;
+ }
+ .done {
+    background-color: rgb(60, 148, 60)
+ }
+</style>
+<body>
+    <div style="direction: rtl;">
+        <div id="main" style="width: 100%; height: 100vh; background-color: rgb(70, 8, 70); display: flex; justify-content: center;">
+                <div style="width: 60%;  background-color: rgb(238, 227, 227); height: fit-content; font-size: 25px; margin-top: 10%;">
+                    <div style="width: 100%; height: 5vh; padding: 1% 0; background-color: purple;  display: flex; justify-content: space-between; align-items: center;">
+                        <button id="btn" style=" width: 30px; height: 30px; border-radius: 50%; border: none; margin-right: 5px; background-color: white; font-weight: bold; font-size: 20px; display: flex; justify-content: center; align-items: center;">
+                            <span class="material-symbols-outlined">add</span>
+                        </button>
+                        <h3 style="color: white;">مهامي</h3>
+                        <span></span>
+                    </div>
+                    <div class="task" id="taskk" style="width: 95%; height: fit-content; background-color: white; margin: 10px auto; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly;">                  
+                        <div id="add" class="addd" style="width: 100%; height: fit-content; display: flex; flex-direction: column; align-items: center; justify-content: space-between; border-bottom: 1px solid black;">
+                            <div id="task1" style="width: 70%; margin-right: 10px;">
+                                <h4 style="padding-top: 2%; margin: 0;">قراءة كتاب</h4>
+                                <span><span class="material-symbols-outlined"> calendar_month</span> 2025/7/21</span>
+                            </div>
+                            <div style="width: 20%; display: flex; justify-content: space-between; align-items: center; margin-left: 5%;">
+                                <button id="btn1"  style=" width: 40px; height: 40px; border-radius: 50%; border: none; background-color: red; color: white; line-height: 0; text-align: center;"><span class="material-symbols-outlined">delete</span></button>
+                                <button id="btn2" style=" width: 40px; height: 40px; border-radius: 50%; border: none; background-color: green; color: white; line-height: 0; text-align: center;"><span class="material-symbols-outlined">check</span></button>
+                                <button id="btn3" style=" width: 40px; height: 40px; border-radius: 50%; border: none; background-color: blue; color: white; line-height: 0; text-align: center;"><span class="material-symbols-outlined">edit</span></button>
+                            </div>
+                        </div>   
+                    </div>
+                </div>
+                <div id="wiindow" style="direction: ltr; display: flex; flex-direction: row; justify-content: space-evenly; width: 40%; height: 20%; display: none; position: fixed; top: 1%; left: 30%; background-color: black;color: white; z-index: 99999;">
+                    <div style="margin-left: 3%;">
+                        <p>This page says :</p>
+                        <p>please enter the new task</p>
+                        <input id="input"/>
+                        <div>
+                            <button id="ok">OK</button>
+                            <button id="cancel">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+        </div>
+   </div>
+</body>
+<script>
+   let tasks = [
+       
+    {   
+        "title": 'قراءة كتاب',
+        "date" : new Date().toLocaleDateString(),
+        "done" : false
+    },
+    {
+        "title" : 'كتابة مذكرة',
+        "date" : new Date().toLocaleDateString(),
+        "done" : false
+    },
+    {
+        "title" : 'ممارسة الرياضة',
+        "date" : new Date().toLocaleDateString(),
+        "done" : true
+    }
+   ]
+
+    tasks = JSON.parse(localStorage.getItem('tasks')) || []
+
+   function fullTasks()
+    {
+        document.getElementById('add').innerHTML = ''
+        let index = 0
+        for(task of tasks){
+            let part = 
+                `
+                    <div id="add" class="addd ${task.done ? 'done' : ''}" style="width: 100%; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid black;">
+                        <div id="task1" style="width: 70%; margin-right: 10px; padding: 0">
+                            <h4 style="padding-top: 2%; margin: 0;">${task.title}</h4>
+                            <span><span class="material-symbols-outlined"> calendar_month</span> ${task.date}</span>
+                        </div>
+                        <div style="width: 20%; display: flex; justify-content: space-between; align-items: center; margin-left: 5%;">
+                            <button id="btn1" onclick="deleteTask(${index})" style=" width: 40px; height: 40px; border-radius: 50%; border: none; background-color: red; color: white; line-height: 0; text-align: center;"><span class="material-symbols-outlined">delete</span></button>
+                            ${task.done ? `
+                                <button id="btn2" onclick="checkTask(${index})" style=" width: 40px; height: 40px; border-radius: 50%; border: none; background-color: red; color: white; line-height: 0; text-align: center;"><span class="material-symbols-outlined">close</span></button>
+                            ` : `
+                                <button id="btn2" onclick="checkTask(${index})" style=" width: 40px; height: 40px; border-radius: 50%; border: none; background-color: green; color: white; line-height: 0; text-align: center;"><span class="material-symbols-outlined">check</span></button>
+                            `}
+                            <button id="btn3" onclick= "editTask(${index})" style=" width: 40px; height: 40px; border-radius: 50%; border: none; background-color: blue; color: white; line-height: 0; text-align: center;"><span class="material-symbols-outlined">edit</span></button>
+                        </div>
+                    </div>   
+                `
+            document.getElementById('add').innerHTML += part
+            index++
+        }
+    }
+    fullTasks()
+    let addBtn = document.getElementById('btn').addEventListener('click', function(){
+        let taskTitle = prompt('please add a new task')
+        let taskObject = {
+            "title": taskTitle,
+            "date" : new Date().toLocaleDateString(),
+            "done" : false
+        }
+        tasks.push(taskObject)
+        storageItems()
+     fullTasks()
+       
+    })
+
+    function deleteTask(index){
+        let confirmm = confirm('Do you want to delet' + " " + tasks[index].title)
+        if(confirmm){
+            tasks.splice(index, 1)
+            storageItems()
+            fullTasks()
+        }
+    }
+
+    function editTask(index){
+        let editTask = prompt('edit the title of task this then click OK :' + " " + tasks[index].title) 
+        let newEdit = tasks[index]
+        let orginalValue = newEdit.title
+
+        if(editTask == null || editTask == ''){
+            orginalValue = newEdit.title
+        }else {
+            newEdit.title = editTask
+        }
+        
+        
+        storageItems()
+        fullTasks()
+    }
+
+    function checkTask(index){
+        let checkT = tasks[index]
+        checkT.done = !checkT.done
+        storageItems()
+        fullTasks()
+        
+    }
+    
+    function storageItems(){
+        let taskString = JSON.stringify(tasks)
+        localStorage.setItem("tasks", taskString)
+    }
+   
+</script>
+</html>
